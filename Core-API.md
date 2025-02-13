@@ -13,7 +13,7 @@ This interface only specifies how objects are serialized and deserialized, mainl
 ```csharp
 string Serialize<T>(T toSerialize) where T : notnull;
 ```
-This method serialize the given object to a string.
+This method serializes the given object to a string.
 *	`T` can be any not null type.
 *	`toSerialize` is the object to serialize.
 *	The method returns a string which is a serialized version of the given object.
@@ -22,7 +22,7 @@ This method serialize the given object to a string.
 ```csharp
 T Deserialize<T>(string toDeserialize) where T : notnull;
 ```
-This method deserialize the given string to the given type object.
+This method deserializes the given string to the given type object.
 *	`T` can be any not null type.
 *	`toDeserialize` is the serialized version to deserialize.
 *	The method returns the deserialized object.
@@ -120,8 +120,78 @@ Note that the implementation of this method should be able to detect :
 
 ### Properties
 **HashLength**
+```csharp
+int HashLength { get; }
+```
 This property indicate the constant length of the hashes provided by `GetHash` and `GetSlowHash` methods.
 
 ### Implementation
 Although the user can implement this interface according to his needs and preferences, this repository already has an implementation under the type `Upsilon.Apps.PassKey.Core.Utils.CryptographyCenter`. This implementation uses a mix of MD5 and SHA1 for the hash, AES for the symmetric encryption and RSA for the asymmetric encryption.
+
+## Upsilon.Apps.PassKey.Core.Interfaces.IPasswordFactory
+This interface specifies how random passwords are generated and how to check if a password has been leaked.
+
+### Methods
+**GeneratePassword**
+```csharp
+string GeneratePassword(int length,
+   bool includeUpperCaseAlphabeticChars = true,
+   bool includeLowerCaseAlphabeticChars = true,
+   bool includeNumericChars = true,
+   bool includeSpecialChars = true,
+   string excludedChars = "",
+   bool onlySafePasswords = true);
+```
+This method generates a random password.
+*	`length` is the length of the password to generate.
+*	`includeUpperCaseAlphabeticChars` tells if the upper alphabetic characters will used to build the password.
+*	`includeLowerCaseAlphabeticChars` tells if the lower alphabetic characters will used to build the password.
+*	`includeNumericChars` tells if the digit characters will used to build the password.
+*	`includeSpecialChars` tells if the special characters will used to build the password.
+*	`excludedChars` is the set of characters to exclude when building the password.
+*	`onlySafePasswords` ensures that the generated password has not been already leaked.
+*	The method returns a random password.
+
+**GeneratePassword**
+```csharp
+string GeneratePassword(int length,
+   string alphabet,
+   bool onlySafePasswords = true);
+```
+This method generates a random password using the given alphabet.
+*	`length` is the length of the password to generate.
+*	`alphabet` is the set of characters to exclude when building the password.
+*	`onlySafePasswords` ensures that the generated password has not been already leaked.
+*	The method returns a random password.
+
+**PasswordLeaked**
+```csharp
+bool PasswordLeaked(string password);
+```
+This method checks if the password has been leaked.
+*	`password` is the password to check.
+*	The method returns `true` if the password has been leaked, `false` otherwise.
+
+### Properties
+**Alphabetic**
+```csharp
+string Alphabetic { get; }
+```
+This property indicate the alphabetic characters used to generate a password.
+
+**Numeric**
+```csharp
+string Numeric { get; }
+```
+This property indicate the digit characters used to generate a password.
+
+**SpecialChars**
+```csharp
+string SpecialChars { get; }
+```
+This property indicate the special characters used to generate a password.
+
+### Implementation
+Although the user can implement this interface according to his needs and preferences, this repository already has an implementation under the type `Upsilon.Apps.PassKey.Core.Utils.IPasswordFactory`. This implementation uses `ABCDEFGHIJKLMNOPQRSTUVWXYZ` as alphabetic characters, `0123456789` as digit characters and `~!@#$%^&*()_-+={[}]\|'";:,<.>/?` as special characters. It also uses the [`';--have i been pwned?`](https://haveibeenpwned.com) API to checks if a password leaked or not.
+
 
