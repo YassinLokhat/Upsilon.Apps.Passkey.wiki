@@ -1,5 +1,7 @@
 This section will cover all the API in detail.
 
+------------
+
 # Upsilon.Apps.PassKey.Core.Interfaces namespace
 
 This namespace groups the essentials of the API.
@@ -33,6 +35,7 @@ This method deserializes the given string to the given type object.
 ### Implementation
 Although the user can implement this interface according to his needs and preferences, this repository already has an implementation under the type [`Upsilon.Apps.PassKey.Core.Utils.JsonSerializationCenter`](#JsonSerializationCenter). According to its name, this implementation uses json serialization.
 
+------------
 
 ## ICryptographyCenter
 ```csharp
@@ -134,6 +137,8 @@ Note that the implementation of this method should be able to detect :
 ### Implementation
 Although the user can implement this interface according to his needs and preferences, this repository already has an implementation under the type [`Upsilon.Apps.PassKey.Core.Utils.CryptographyCenter`](#CryptographyCenter). This implementation uses a mix of MD5 and SHA1 for the hash, AES for the symmetric encryption and RSA for the asymmetric encryption.
 
+------------
+
 ## IPasswordFactory
 ```csharp
 public interface IPasswordFactory;
@@ -202,6 +207,8 @@ This method checks if the password has been leaked.
 
 ### Implementation
 Although the user can implement this interface according to his needs and preferences, this repository already has an implementation under the type [`Upsilon.Apps.PassKey.Core.Utils.PasswordFactory`](#PasswordFactory). This implementation uses `ABCDEFGHIJKLMNOPQRSTUVWXYZ` as alphabetic characters, `0123456789` as digit characters and `~!@#$%^&*()_-+={[}]\|'";:,<.>/?` as special characters. It also uses the [`';--have i been pwned?`](https://haveibeenpwned.com) API to checks if a password leaked or not.
+
+------------
 
 ## IDatabase
 ```csharp
@@ -303,4 +310,5 @@ This method .
 ### Implementation
 There is no public implementation for this interface since the intern logic and behavious should be closed to the API user. To effectively get an implemented instance, use `IDatabase` static methods.
 
+------------
 
