@@ -276,30 +276,45 @@ This property refer to the [`IPasswordFactory`](#IPasswordFactory) implementatio
 ```csharp
 event EventHandler<WarningDetectedEventArgs>? WarningDetected;
 ```
-This event is rized when warnings are detected on successful login. The types of warnings detected here can be configured by the [`IUser.WarningsToNotify`](#WarningsToNotify) flag property. Note that if that user property is set to `0` (no warnings), this event wil not be triggered even if warnings are effectively found. Though, the [`IDatabase.Warnings`](#Warnings) always gives all detected warnings and ignore the [`IUser.WarningsToNotify`](#WarningsToNotify) flag property.
+This event is raised when warnings are detected on successful login. The types of warnings detected here can be configured by the [`IUser.WarningsToNotify`](#WarningsToNotify) flag property. Note that if that user property is set to `0` (no warnings), this event will not be triggered even if warnings are effectively found. Though, the [`IDatabase.Warnings`](#Warnings) always gives all detected warnings and ignore the [`IUser.WarningsToNotify`](#WarningsToNotify) flag property.
 *	[`Upsilon.Apps.PassKey.Core.Events.WarningDetectedEventArgs`](#WarningDetectedEventArgs) event arg contains the detected warnings.
 
 #### AutoSaveDetected
 ```csharp
 event EventHandler<AutoSaveDetectedEventArgs>? AutoSaveDetected;
 ```
-This event is rized when an autosave file is detected.
+This event is raised when an autosave file is detected.
 *	The [`Upsilon.Apps.PassKey.Core.Events.AutoSaveDetectedEventArgs`](#AutoSaveDetectedEventArgs) event arg contains a [`MergeBehavior`](#MergeBehavior) property of type [`AutoSaveMergeBehavior`](#AutoSaveMergeBehavior) which allow the user to set how the autosave file will be handled. By default it is [`AutoSaveMergeBehavior.MergeThenRemoveAutoSaveFile`](#AutoSaveMergeBehavior).
 
 #### DatabaseSaved
 ```csharp
 event EventHandler? DatabaseSaved;
 ```
-This event is rized when the database is saved. This happen on a [`IDatabase.Save`](#Save) call, a [`IDatabase.Create`](#Create) call or a [`IDatabase.AutoSaveDetected`](#Create) event rize with a [`MergeBehavior`](#MergeBehavior) set to [`AutoSaveMergeBehavior.MergeThenRemoveAutoSaveFile`](#AutoSaveMergeBehavior).
+This event is raised when the database is saved. This happen on a [`IDatabase.Save`](#Save) call, a [`IDatabase.Create`](#Create) call or a [`IDatabase.AutoSaveDetected`](#Create) event rize with a [`MergeBehavior`](#MergeBehavior) set to [`AutoSaveMergeBehavior.MergeThenRemoveAutoSaveFile`](#AutoSaveMergeBehavior).
 
 #### DatabaseClosed
 ```csharp
 event EventHandler<LogoutEventArgs>? DatabaseClosed;
 ```
-This event is rized when the database is closed. This happen on a [`IDatabase.Close`](#Close) call or when the [`IUser.LogoutTimeout`](#LogoutTimeout) is reached.
+This event is raised when the database is closed. This happen on a [`IDatabase.Close`](#Close) call or when the [`IUser.LogoutTimeout`](#LogoutTimeout) is reached.
 *	The [`Upsilon.Apps.PassKey.Core.Events.LogoutEventArgs`](#LogoutEventArgs) event arg contains a [`LoginTimeoutReached`](#LoginTimeoutReached) property to tell if the login timeout was reached or not.
 
 ### Methods
+#### Login
+```csharp
+IUser? Login(string passkey);
+```
+This method tries to log into a database using the given passkey. In practice, the user calls several times this method by giving it every password of its set of master password. On the last call, this method updates the [`IDatabase.User`](#User) property by loading the decripted content.
+*	`passkey` is the n-th passkey of the set of master password.
+*	The method returns `null` if the set of previously given passwords don't match to the real master password set.
+
+#### Save
+```csharp
+void Save();
+```
+This method saves the current user to database file.
+The User must be loaded, else it will throw a `NullReferenceException`.
+
 #### 
 ```csharp
 ```
