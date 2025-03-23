@@ -7,7 +7,7 @@ This section will cover all the API in detail.
 This namespace groups the essentials of the API.
 It contains some utilities interfaces (such as the serialization center or the cryptography center) and all the models used to represent the user's data.
 
-## ISerializationCenter
+## Upsilon.Apps.PassKey.Core.Interfaces.ISerializationCenter
 ```csharp
 public interface ISerializationCenter;
 ```
@@ -33,25 +33,25 @@ This method deserializes the given string to the given type object.
 *	The method returns the deserialized object.
 
 ### Implementation
-Although the user can implement this interface according to his needs and preferences, this repository already has an implementation under the type [`Upsilon.Apps.PassKey.Core.Utils.JsonSerializationCenter`](#JsonSerializationCenter). According to its name, this implementation uses json serialization.
+Although the user can implement this interface according to his needs and preferences, this repository already has an implementation under the type [`Upsilon.Apps.PassKey.Core.Utils.JsonSerializationCenter`](#UpsilonAppsPassKeyCoreUtilsJsonSerializationCenter) According to its name, this implementation uses json serialization.
 
 ------------
 
-## ICryptographyCenter
+## Upsilon.Apps.PassKey.Core.Interfaces.ICryptographyCenter
 ```csharp
 public interface ICryptographyCenter;
 ```
 This interface specifies all cryptographic methods such as the hashing algotithm, a symmetric encryption algotithm and an asymmetric encryption algotithm.
 
 ### Properties
-#### HashLength
+#### Upsilon.Apps.PassKey.Core.Interfaces.ICryptographyCenter.HashLength
 ```csharp
 int HashLength { get; }
 ```
-This property indicate the constant length of the hashes provided by [`GetHash`](#GetHash) and [`GetSlowHash`](#GetSlowHash) methods.
+This property indicate the constant length of the hashes provided by [`GetHash`](#UpsilonAppsPassKeyCoreInterfacesICryptographyCenterGetHash) and [`GetSlowHash`](#UpsilonAppsPassKeyCoreInterfacesICryptographyCenterGetSlowHash) methods.
 
 ### Methods
-#### GetHash
+#### Upsilon.Apps.PassKey.Core.Interfaces.ICryptographyCenter.GetHash
 ```csharp
 string GetHash(string source);
 ```
@@ -59,7 +59,7 @@ This method returns a fast and length constant string hash of the given string.
 *	`source` is the string to hash.
 *	The method returns a string which is hash of the `source` parameter.
 
-#### GetSlowHash
+#### Upsilon.Apps.PassKey.Core.Interfaces.ICryptographyCenter.GetSlowHash
 ```csharp
 string GetSlowHash(string source);
 ```
@@ -67,14 +67,14 @@ This method returns a slow and length constant string hash of the given string.
 *	`source` is the string to hash.
 *	The method returns a string which is hash of the `source` parameter.
 
-#### Sign
+#### Upsilon.Apps.PassKey.Core.Interfaces.ICryptographyCenter.Sign
 ```csharp
 void Sign(ref string source);
 ```
 This method signs a string.
 *	`source` is the string to sign. The method will modify the string to add the signature.
 
-#### CheckSign
+#### Upsilon.Apps.PassKey.Core.Interfaces.ICryptographyCenter.CheckSign
 ```csharp
 bool CheckSign(ref string source);
 ```
@@ -82,7 +82,7 @@ This method checks the signature of a given string.
 *	`source` is the string to check. The method will modify the string to remove the signature.
 *	The method returns `true` if the string is correctly signed, `false` otherwise.
 
-#### EncryptSymmetrically
+#### Upsilon.Apps.PassKey.Core.Interfaces.ICryptographyCenter.EncryptSymmetrically
 ```csharp
 string EncryptSymmetrically(string source, string[] passwords);
 ```
@@ -91,7 +91,7 @@ This method encrypts symmetrically a string with a set of passekeys in an onion 
 *	`passwords` is the set of passkeys used to encrypt the source.
 *	The method returns the encrypted string.
 
-#### DecryptSymmetrically
+#### Upsilon.Apps.PassKey.Core.Interfaces.ICryptographyCenter.DecryptSymmetrically
 ```csharp
 string DecryptSymmetrically(string source, string[] passwords);
 ```
@@ -101,10 +101,10 @@ This method decrypts symmetrically a string with a set of passekeys in an onion 
 *	The method returns the decrypted string.
 
 Note that the implementation of this method should be able to detect :
-*	A source corruption by throwing a [`Upsilon.Apps.PassKey.Core.Utils.CorruptedSourceException`](#CorruptedSourceException)
-*	A wrong password at any level of the onion structure encryption by throwing a [`Upsilon.Apps.PassKey.Core.Utils.WrongPasswordException`](#WrongPasswordException)
+*	A source corruption by throwing a [`Upsilon.Apps.PassKey.Core.Utils.CorruptedSourceException`](#UpsilonAppsPassKeyCoreUtilsCorruptedSourceException)
+*	A wrong password at any level of the onion structure encryption by throwing a [`Upsilon.Apps.PassKey.Core.Utils.WrongPasswordException`](#UpsilonAppsPassKeyCoreUtilsWrongPasswordException)
 
-#### GenerateRandomKeys
+#### Upsilon.Apps.PassKey.Core.Interfaces.ICryptographyCenter.GenerateRandomKeys
 ```csharp
 void GenerateRandomKeys(out string publicKey, out string privateKey);
 ```
@@ -112,7 +112,7 @@ This method generates a random public key and private key pair for the asymmetri
 *	`publicKey` is the public key generated.
 *	`privateKey` is the private key generated.
 
-#### EncryptAsymmetrically
+#### Upsilon.Apps.PassKey.Core.Interfaces.ICryptographyCenter.EncryptAsymmetrically
 ```csharp
 string EncryptAsymmetrically(string source, string key);
 ```
@@ -121,7 +121,7 @@ This method encrypts asymmetrically a string with a public key.
 *	`key` is the public key used to encrypt the source.
 *	The method returns the encrypted string.
 
-#### DecryptAsymmetrically
+#### Upsilon.Apps.PassKey.Core.Interfaces.ICryptographyCenter.DecryptAsymmetrically
 ```csharp
 string DecryptAsymmetrically(string source, string key);
 ```
@@ -131,41 +131,41 @@ This method decrypts asymmetrically a string with a private key.
 *	The method returns the decrypted string.
 
 Note that the implementation of this method should be able to detect :
-*	A source corruption by throwing a [`Upsilon.Apps.PassKey.Core.Utils.CorruptedSourceException`](#CorruptedSourceException)
-*	A wrong password by throwing a [`Upsilon.Apps.PassKey.Core.Utils.WrongPasswordException`](#WrongPasswordException)
+*	A source corruption by throwing a [`Upsilon.Apps.PassKey.Core.Utils.CorruptedSourceException`](#UpsilonAppsPassKeyCoreUtilsCorruptedSourceException)
+*	A wrong password by throwing a [`Upsilon.Apps.PassKey.Core.Utils.WrongPasswordException`](#UpsilonAppsPassKeyCoreUtilsWrongPasswordException)
 
 ### Implementation
-Although the user can implement this interface according to his needs and preferences, this repository already has an implementation under the type [`Upsilon.Apps.PassKey.Core.Utils.CryptographyCenter`](#CryptographyCenter). This implementation uses a mix of MD5 and SHA1 for the hash, AES for the symmetric encryption and RSA for the asymmetric encryption.
+Although the user can implement this interface according to his needs and preferences, this repository already has an implementation under the type [`Upsilon.Apps.PassKey.Core.Utils.CryptographyCenter`](#UpsilonAppsPassKeyCoreUtilsCryptographyCenter). This implementation uses a mix of MD5 and SHA1 for the hash, AES for the symmetric encryption and RSA for the asymmetric encryption.
 
 ------------
 
-## IPasswordFactory
+## Upsilon.Apps.PassKey.Core.Interfaces.IPasswordFactory
 ```csharp
 public interface IPasswordFactory;
 ```
 This interface specifies how random passwords are generated and how to check if a password has been leaked.
 
 ### Properties
-#### Alphabetic
+#### Upsilon.Apps.PassKey.Core.Interfaces.IPasswordFactory.Alphabetic
 ```csharp
 string Alphabetic { get; }
 ```
 This property indicate the alphabetic characters used to generate a password.
 
-#### Numeric
+#### Upsilon.Apps.PassKey.Core.Interfaces.IPasswordFactory.Numeric
 ```csharp
 string Numeric { get; }
 ```
 This property indicate the digit characters used to generate a password.
 
-#### SpecialChars
+#### Upsilon.Apps.PassKey.Core.Interfaces.IPasswordFactory.SpecialChars
 ```csharp
 string SpecialChars { get; }
 ```
 This property indicate the special characters used to generate a password.
 
 ### Methods
-#### GeneratePassword
+#### Upsilon.Apps.PassKey.Core.Interfaces.IPasswordFactory.GeneratePassword
 ```csharp
 string GeneratePassword(int length,
    bool includeUpperCaseAlphabeticChars = true,
@@ -185,7 +185,7 @@ This method generates a random password.
 *	`onlySafePasswords` ensures that the generated password has not been already leaked.
 *	The method returns a random password.
 
-#### GeneratePassword
+#### Upsilon.Apps.PassKey.Core.Interfaces.IPasswordFactory.GeneratePassword
 ```csharp
 string GeneratePassword(int length,
    string alphabet,
@@ -197,7 +197,7 @@ This method generates a random password using the given alphabet.
 *	`onlySafePasswords` ensures that the generated password has not been already leaked.
 *	The method returns a random password.
 
-#### PasswordLeaked
+#### Upsilon.Apps.PassKey.Core.Interfaces.IPasswordFactory.PasswordLeaked
 ```csharp
 bool PasswordLeaked(string password);
 ```
@@ -206,93 +206,93 @@ This method checks if the password has been leaked.
 *	The method returns `true` if the password has been leaked, `false` otherwise.
 
 ### Implementation
-Although the user can implement this interface according to his needs and preferences, this repository already has an implementation under the type [`Upsilon.Apps.PassKey.Core.Utils.PasswordFactory`](#PasswordFactory). This implementation uses `ABCDEFGHIJKLMNOPQRSTUVWXYZ` as alphabetic characters, `0123456789` as digit characters and `~!@#$%^&*()_-+={[}]\|'";:,<.>/?` as special characters. It also uses the [`';--have i been pwned?`](https://haveibeenpwned.com) API to checks if a password leaked or not.
+Although the user can implement this interface according to his needs and preferences, this repository already has an implementation under the type [`Upsilon.Apps.PassKey.Core.Utils.PasswordFactory`](#UpsilonAppsPassKeyCoreUtilsPasswordFactory). This implementation uses `ABCDEFGHIJKLMNOPQRSTUVWXYZ` as alphabetic characters, `0123456789` as digit characters and `~!@#$%^&*()_-+={[}]\|'";:,<.>/?` as special characters. It also uses the [`';--have i been pwned?`](https://haveibeenpwned.com) API to checks if a password leaked or not.
 
 ------------
 
-## IDatabase
+## Upsilon.Apps.PassKey.Core.Interfaces.IDatabase
 ```csharp
 public interface IDatabase : IDisposable;
 ```
 This interface defines a database as the start point for all actions. It inherits from IDisposable.
 
 ### Properties
-#### DatabaseFile
+#### Upsilon.Apps.PassKey.Core.Interfaces.IDatabase.DatabaseFile
 ```csharp
 string DatabaseFile { get; }
 ```
 This property indicate the path to the database file.
 
-#### AutoSaveFile
+#### Upsilon.Apps.PassKey.Core.Interfaces.IDatabase.AutoSaveFile
 ```csharp
 string AutoSaveFile { get; }
 ```
 This property indicate the path to the autosave file.
 
-#### LogFile
+#### Upsilon.Apps.PassKey.Core.Interfaces.IDatabase.LogFile
 ```csharp
 string LogFile { get; }
 ```
 This property indicate the path to the log file.
 
-#### User
+#### Upsilon.Apps.PassKey.Core.Interfaces.IDatabase.User
 ```csharp
 IUser? User { get; }
 ```
-This property refers the [`IUser`](#IUser) representing the logged user. While no user is logged in, this will be null. Use the [`Login`](#Login) method to login.
+This property refers the [`IUser`](#UpsilonAppsPassKeyCoreInterfacesIUser) representing the logged user. While no user is logged in, this will be null. Use the [`Login`](#UpsilonAppsPassKeyCoreInterfacesIDatabaseLogin) method to login.
 
-#### Logs
+#### Upsilon.Apps.PassKey.Core.Interfaces.IDatabase.Logs
 ```csharp
 ILog[]? Logs { get; }
 ```
-This property gives the list of logs for the logged user as a list of [`ILog`](#ILog). Like for the [`User`](#User) property, while no user is logged in, this will be null.
+This property gives the list of logs for the logged user as a list of [`ILog`](#UpsilonAppsPassKeyCoreInterfacesILog). Like for the [`User`](#UpsilonAppsPassKeyCoreInterfacesIDatabaseUser) property, while no user is logged in, this will be null.
 
-#### Warnings
+#### Upsilon.Apps.PassKey.Core.Interfaces.IDatabase.Warnings
 ```csharp
 IWarning[]? Warnings { get; }
 ```
-This property gives the list of all warnings detected for the logged user. Like for the [`User`](#User) property, while no user is logged in, this will be null.
+This property gives the list of all warnings detected for the logged user. Like for the [`User`](#UpsilonAppsPassKeyCoreInterfacesIDatabaseUser) property, while no user is logged in, this will be null.
 
-#### SerializationCenter
+#### Upsilon.Apps.PassKey.Core.Interfaces.IDatabase.SerializationCenter
 ```csharp
 ISerializationCenter SerializationCenter { get; }
 ```
-This property refer to the [`ISerializationCenter`](#ISerializationCenter) used to serialize and deserialize data.
+This property refer to the [`ISerializationCenter`](#UpsilonAppsPassKeyCoreInterfacesISerializationCenter) used to serialize and deserialize data.
 
-#### CryptographyCenter
+#### Upsilon.Apps.PassKey.Core.Interfaces.IDatabase.CryptographyCenter
 ```csharp
 ICryptographyCenter CryptographyCenter { get; }
 ```
-This property refer to the [`ICryptographyCenter`](#ICryptographyCenter) used to encrypt and decrypt data.
+This property refer to the [`ICryptographyCenter`](#UpsilonAppsPassKeyCoreInterfacesICryptographyCenter) used to encrypt and decrypt data.
 
-#### PasswordFactory
+#### Upsilon.Apps.PassKey.Core.Interfaces.IDatabase.PasswordFactory
 ```csharp
-IPasswordFactory PasswordFactory { get; }
+Upsilon.Apps.PassKey.Core.Interfaces.IPasswordFactory PasswordFactory { get; }
 ```
-This property refer to the [`IPasswordFactory`](#IPasswordFactory) implementation.
+This property refer to the [`IPasswordFactory`](#UpsilonAppsPassKeyCoreInterfacesIPasswordFactory) implementation.
 
 ### Events
-#### WarningDetected
+#### Upsilon.Apps.PassKey.Core.Interfaces.IDatabase.WarningDetected
 ```csharp
 event EventHandler<WarningDetectedEventArgs>? WarningDetected;
 ```
-This event is raised when warnings are detected on successful login. The types of warnings detected here can be configured by the [`IUser.WarningsToNotify`](#WarningsToNotify) flag property. Note that if that user property is set to `0` (no warnings), this event will not be triggered even if warnings are effectively found. Though, the [`IDatabase.Warnings`](#Warnings) always gives all detected warnings and ignore the [`IUser.WarningsToNotify`](#WarningsToNotify) flag property.
-*	[`Upsilon.Apps.PassKey.Core.Events.WarningDetectedEventArgs`](#WarningDetectedEventArgs) event arg contains the detected warnings.
+This event is raised when warnings are detected on successful login. The types of warnings detected here can be configured by the [`IUser.WarningsToNotify`](#UpsilonAppsPassKeyCoreInterfacesIUserWarningsToNotify) flag property. Note that if that user property is set to `0` (no warnings), this event will not be triggered even if warnings are effectively found. Though, the [`Warnings`](#UpsilonAppsPassKeyCoreInterfacesIDatabaseWarnings) always gives all detected warnings and ignore the [`IUser.WarningsToNotify`](#UpsilonAppsPassKeyCoreInterfacesIUserWarningsToNotify) flag property.
+*	[`Upsilon.Apps.PassKey.Core.Events.WarningDetectedEventArgs`](#UpsilonAppsPassKeyCoreEventsWarningDetectedEventArgs) event arg contains the detected warnings.
 
-#### AutoSaveDetected
+#### Upsilon.Apps.PassKey.Core.Interfaces.IDatabase.AutoSaveDetected
 ```csharp
 event EventHandler<AutoSaveDetectedEventArgs>? AutoSaveDetected;
 ```
 This event is raised when an autosave file is detected.
-*	The [`Upsilon.Apps.PassKey.Core.Events.AutoSaveDetectedEventArgs`](#AutoSaveDetectedEventArgs) event arg contains a [`MergeBehavior`](#MergeBehavior) property of type [`AutoSaveMergeBehavior`](#AutoSaveMergeBehavior) which allow the user to set how the autosave file will be handled. By default it is [`AutoSaveMergeBehavior.MergeThenRemoveAutoSaveFile`](#AutoSaveMergeBehavior).
+*	The [`Upsilon.Apps.PassKey.Core.Events.AutoSaveDetectedEventArgs`](#UpsilonAppsPassKeyCoreEventsAutoSaveDetectedEventArgs) event arg contains a [`MergeBehavior`](#UpsilonAppsPassKeyCoreEventsAutoSaveDetectedEventArgsMergeBehavior) property of type [`Upsilon.Apps.PassKey.Core.Enums.AutoSaveMergeBehavior`](#UpsilonAppsPassKeyCoreEnumsAutoSaveMergeBehavior) which allow the user to set how the autosave file will be handled. By default it is [`Upsilon.Apps.PassKey.Core.Enums.AutoSaveMergeBehavior.MergeThenRemoveAutoSaveFile`](#UpsilonAppsPassKeyCoreEnumsAutoSaveMergeBehaviorMergeThenRemoveAutoSaveFile).
 
-#### DatabaseSaved
+#### Upsilon.Apps.PassKey.Core.Interfaces.IDatabase.DatabaseSaved
 ```csharp
 event EventHandler? DatabaseSaved;
 ```
-This event is raised when the database is saved. This happen on a [`IDatabase.Save`](#Save) call, a [`IDatabase.Create`](#Create) call or a [`IDatabase.AutoSaveDetected`](#Create) event rize with a [`MergeBehavior`](#MergeBehavior) set to [`AutoSaveMergeBehavior.MergeThenRemoveAutoSaveFile`](#AutoSaveMergeBehavior).
+This event is raised when the database is saved. This happen on a [`Save`](#UpsilonAppsPassKeyCoreInterfacesIDatabaseSave) call, a [`Create`](#UpsilonAppsPassKeyCoreInterfacesIDatabaseCreate) call or a [`AutoSaveDetected`](#UpsilonAppsPassKeyCoreInterfacesIDatabaseAutoSaveDetected) event rize with a [`Upsilon.Apps.PassKey.Core.Events.AutoSaveDetectedEventArgs.MergeBehavior`](#UpsilonAppsPassKeyCoreEventsAutoSaveDetectedEventArgsMergeBehavior) set to [`Upsilon.Apps.PassKey.Core.Enums.AutoSaveMergeBehavior.MergeThenRemoveAutoSaveFile`](#UpsilonAppsPassKeyCoreEnumsAutoSaveMergeBehaviorMergeThenRemoveAutoSaveFile).
 
-#### DatabaseClosed
+#### Upsilon.Apps.PassKey.Core.Interfaces.IDatabase.DatabaseClosed
 ```csharp
 event EventHandler<LogoutEventArgs>? DatabaseClosed;
 ```
@@ -300,22 +300,22 @@ This event is raised when the database is closed. This happen on a [`IDatabase.C
 *	The [`Upsilon.Apps.PassKey.Core.Events.LogoutEventArgs`](#LogoutEventArgs) event arg contains a [`LoginTimeoutReached`](#LoginTimeoutReached) property to tell if the login timeout was reached or not.
 
 ### Methods
-#### Login
+#### Upsilon.Apps.PassKey.Core.Interfaces.IDatabase.Login
 ```csharp
 IUser? Login(string passkey);
 ```
-This method tries to log into a database using the given passkey. In practice, the user calls several times this method by giving it every password of its set of master password. On the last call, this method updates the [`IDatabase.User`](#User) property by loading the decripted content.
+This method tries to log into a database using the given passkey. In practice, the user calls several times this method by giving it every password of its set of master password. On the last call, this method updates the [`User`](#UpsilonAppsPassKeyCoreInterfacesIDatabaseUser) property by loading the decripted content.
 *	`passkey` is the n-th passkey of the set of master password.
 *	The method returns `null` if the set of previously given passwords don't match to the real master password set.
 
-#### Save
+#### Upsilon.Apps.PassKey.Core.Interfaces.IDatabase.Save
 ```csharp
 void Save();
 ```
 This method saves the current user to database file.
 The User must be loaded, else it will throw a `NullReferenceException`.
 
-#### 
+#### Upsilon.Apps.PassKey.Core.Interfaces.IDatabase.
 ```csharp
 ```
 This method .
