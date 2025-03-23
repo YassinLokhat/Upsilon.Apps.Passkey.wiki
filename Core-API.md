@@ -297,7 +297,7 @@ This event is raised when the database is saved. This happen on a [`Save`](#Upsi
 event EventHandler<LogoutEventArgs>? DatabaseClosed;
 ```
 This event is raised when the database is closed. This happen on a [`IDatabase.Close`](#Close) call or when the [`IUser.LogoutTimeout`](#LogoutTimeout) is reached.
-*	The [`Upsilon.Apps.PassKey.Core.Events.LogoutEventArgs`](#LogoutEventArgs) event arg contains a [`LoginTimeoutReached`](#LoginTimeoutReached) property to tell if the login timeout was reached or not.
+*	The [`Upsilon.Apps.PassKey.Core.Events.LogoutEventArgs`](#LogoutEventArgs) event arg contains a boolean property called [`LoginTimeoutReached`](#LoginTimeoutReached) to tell if the login timeout was reached or not.
 
 ### Methods
 #### Upsilon.Apps.PassKey.Core.Interfaces.IDatabase.Login
@@ -312,18 +312,62 @@ This method tries to log into a database using the given passkey. In practice, t
 ```csharp
 void Save();
 ```
-This method saves the current user to database file.
-The User must be loaded, else it will throw a `NullReferenceException`.
+This method saves the current user to database file and triger the [`DatabaseSaved`](#UpsilonAppsPassKeyCoreInterfacesIDatabaseDatabaseSaved) event.
+The [`User`](#UpsilonAppsPassKeyCoreInterfacesIDatabaseUser) must be loaded, else it will throw a `NullReferenceException`.
 
-#### Upsilon.Apps.PassKey.Core.Interfaces.IDatabase.
+#### Upsilon.Apps.PassKey.Core.Interfaces.IDatabase.Delete
 ```csharp
+void Delete();
 ```
-This method .
-*	`` is .
-*	The method returns .
+This method deletes the current user with all its files.
+The [`User`](#UpsilonAppsPassKeyCoreInterfacesIDatabaseUser) must be loaded, else it will throw a `NullReferenceException`.
+
+#### Upsilon.Apps.PassKey.Core.Interfaces.IDatabase.Create
+```csharp
+static IDatabase Create(ICryptographyCenter cryptographicCenter,
+   ISerializationCenter serializationCenter,
+   IPasswordFactory passwordFactory,
+   string databaseFile,
+   string autoSaveFile,
+   string logFile,
+   string username,
+   string[] passkeys);
+```
+This static method creates a new user database and returns it.
+After creating, the [`User`](#UpsilonAppsPassKeyCoreInterfacesIDatabaseUser) should be loaded with the [`Login`](#UpsilonAppsPassKeyCoreInterfacesIDatabaseLogin) method.
+*	`cryptographicCenter` is an implementation of [`ICryptographyCenter`](#UpsilonAppsPassKeyCoreInterfacesICryptographyCenter).
+*	`serializationCenter` is an implementation of [`ISerializationCenter`](#UpsilonAppsPassKeyCoreInterfacesISerializationCenter).
+*	`passwordFactory` is an implementation of [`IPasswordFactory`](#UpsilonAppsPassKeyCoreInterfacesIPasswordFactory).
+*	`databaseFile` is the path to the database file.
+*	`autoSaveFile` is the path to the autosave file.
+*	`logFile` is the path to the log file.
+*	`username` is the username.
+*	`passkeys` is the set of master password of the user.
+*	The method returns the [`IDatabase`](#UpsilonAppsPassKeyCoreInterfacesIDatabase) corresponding to the user database created.
+
+#### Upsilon.Apps.PassKey.Core.Interfaces.IDatabase.Open
+```csharp
+static IDatabase Open(ICryptographyCenter cryptographicCenter,
+   ISerializationCenter serializationCenter,
+   IPasswordFactory passwordFactory,
+   string databaseFile,
+   string autoSaveFile,
+   string logFile,
+   string username);
+```
+This static method opens an user database and returns it.
+After opening, the [`User`](#UpsilonAppsPassKeyCoreInterfacesIDatabaseUser) should be loaded with the [`Login`](#UpsilonAppsPassKeyCoreInterfacesIDatabaseLogin) method.
+*	`cryptographicCenter` is an implementation of [`ICryptographyCenter`](#UpsilonAppsPassKeyCoreInterfacesICryptographyCenter).
+*	`serializationCenter` is an implementation of [`ISerializationCenter`](#UpsilonAppsPassKeyCoreInterfacesISerializationCenter).
+*	`passwordFactory` is an implementation of [`IPasswordFactory`](#UpsilonAppsPassKeyCoreInterfacesIPasswordFactory).
+*	`databaseFile` is the path to the database file.
+*	`autoSaveFile` is the path to the autosave file.
+*	`logFile` is the path to the log file.
+*	`username` is the username.
+*	The method returns the [`IDatabase`](#UpsilonAppsPassKeyCoreInterfacesIDatabase) corresponding to the user database opened.
 
 ### Implementation
-There is no public implementation for this interface since the intern logic and behavious should be closed to the API user. To effectively get an implemented instance, use `IDatabase` static methods.
+There is no public implementation for this interface since the intern logic and behavious should be closed to the API user. To effectively get an implemented instance, use [`IDatabase.Create`](#UpsilonAppsPassKeyCoreInterfacesIDatabaseCreate) and [`IDatabase.Open`](#UpsilonAppsPassKeyCoreInterfacesIDatabaseOpen) static methods.
 
 ------------
 
