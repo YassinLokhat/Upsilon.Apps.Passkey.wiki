@@ -1,181 +1,53 @@
-# Upsilon.Apps.Passkey.Core
+# Upsilon.Apps.Passkey
 
-------------
-**Overview**
-------------
+A **local-only** password manager written in C# on **.NET 10**. There is no server, no account, and no synchronization: every secret lives in a single encrypted `.pku` file on the user's device.
 
-This C# implementation serves as the core of a password manager, enabling secure local storage and management of user credentials with advanced multi-layer encryption and security features.
+Each assembly is versioned independently. At the time of writing they share **2.0.x**, but that is not guaranteed to remain the case. Always upgrade to the latest release of a component before reporting an issue.
 
-------------
-**Features**
-------------
+## What it stores
 
-*   **Credentials Storage**: Securely store accounts and services locally.
-*   **Advanced Multi-Layer Encryption**: Implement robust, multi-stage data protection using AES and RSA algorithms.
-*   **Password Generation**: Generate strong, unique passwords.
-*   **Comprehensive Logging**: Detailed event tracking with secure, encrypted logs.
-*   **Intelligent Warning System**: Proactive security alerts and notifications.
-*   **Autosave**: Automatic update preservation.
+* Services (sites or apps), accounts, identifiers, notes, and dated password history
+* An ordered set of **master passkeys** that form an AES-256-GCM onion (see [[Security]] and [[Vault Format]])
+* A tamper-evident **activity log**
+* Local **warnings**: password-update reminders, duplicates, leaks, and activity review
 
-------------
-**Security Architecture**
-------------
+## What it does not do
 
-### Encryption Strategy
-*   **Data Encryption**: 
-    - AES encryption for database and autosave files
-    - Multi-layer encryption using an ordered set of passkeys
-    - Each passkey encrypts data in an "onion" style, adding complexity to decryption
+* Cloud backup, multi-device sync, or a hosted user account
+* Protect data if the host is already compromised (malware, keylogger, memory scraper) while the vault is unlocked — see [[Threat Model]]
+* Encrypt the JSON/CSV files you deliberately produce via import/export — those are plaintext by design
 
-*   **Log File Security**: 
-    - RSA encryption with 2048-bit key
-    - Public key allows log entry addition
-    - Private key required for log review
+## Features at a glance
 
-### Multi-Passkey Authentication
-*   Enhanced security through sequential passkey verification
-*   Prevents brute-force attacks by removing predictability
-*   Login process requires correct entry of all passkeys in precise order
+| Area | Behaviour |
+| ---- | --------- |
+| At rest | AES-256-GCM onion over ordered passkeys; sticky KDF header in the ZIP |
+| In memory | Account passwords, passkeys, and the RSA private key wrapped with `ProtectedSecret` |
+| Session | Configurable auto-logout, clipboard auto-clear (including Windows clipboard history) |
+| Login | Progressive passkeys **without rollback** (online brute-force friction) |
+| Generation | CSPRNG over a configurable alphabet |
+| Leak checks | Opt-in Have I Been Pwned, with a free XposedOrNot failover (k-anonymity) |
+| Import / export | Plaintext JSON (settings + services) or TSV/CSV (services only) |
+| Windows client | Dark theme, QR codes, global paste hotkeys, autosave merge on next login |
 
-**Key Security Benefits**:
-*   No intermediate decryption hints
-*   Increased complexity for potential attackers
-*   Flexible, user-defined passkey sequences
+## Start here
 
-------------
-**Warning and Alert System**
-------------
+| You want to… | Page |
+| ------------ | ---- |
+| Build and run the Windows app | [[Getting Started]] |
+| Understand layers and solutions | [[Architecture]] |
+| Embed Core in your own host | [[Core API]] and [[Usage Cookbook]] |
+| Move data in or out | [[Import Export]] |
+| How `.pku` and cryptography work | [[Vault Format]] and [[Security]] |
+| GUI shortcuts, QR, clipboard | [[WPF Client]] |
+| Warnings and the audit trail | [[Warnings and Activity]] |
+| Tests, coverage, GitHub Actions | [[Testing and CI]] |
 
-Comprehensive warning mechanisms include:
+## Reporting problems
 
-*   Password Expiration Reminders
-*   Duplicate Password Detection
-*   Password Leak Alerts
-*   Unauthorized Access Attempt Notifications and Login Failure Tracking
-*   Unsaved Update Highlighting
-*   Recent Password Change Alerts
+* **Security vulnerabilities** — GitHub Security Advisories or email. Never public issues. See [[Security]].
+* **Bugs and features** — [GitHub issues](https://github.com/YassinLokhat/Upsilon.Apps.Passkey/issues).
 
-----------
-**Technical Specifications**
-----------
+**License:** GNU General Public License v2.0. See [`LICENSE`](https://github.com/YassinLokhat/Upsilon.Apps.Passkey/blob/master/LICENSE).
 
-*   **Platform**: Multi-platform (Windows, Linux)
-*   **Framework**: .NET 8
-*   **Dependencies**: Native .NET libraries only
-
-----------
-**Models**
-----------
-
-## Class diagram
-![ClassDiagram](https://github.com/user-attachments/assets/7c17f2a2-c62b-4a9a-808f-c0f471c23609)
-
----------------------
-**Example Use Cases**
----------------------
-
-### Create a new database
-
-To create a new database, use the `IDatabase.Create` static method.
-
-This method needs an `ICryptographyCenter` implementation, an `ISerializationCenter` implementation and an `IPasswordFactory` implementation.
-The namespace `Upsilon.Apps.PassKey.Core.Public.Utils` already contains implementations for all of these intefaces.
-
-The next parameters are a set of files : the database file itself, the autosave file and the log file.
-These files will be created during the process.
-
-Finally, the method take the username and the passkeys.
-Note that the passkeys are used as master passwords to encrypt the database (and the other files).
-
-```csharp
-IDatabase database = IDatabase.Create(new Upsilon.Apps.PassKey.Core.Public.Utils.CryptographyCenter(),
-   new Upsilon.Apps.PassKey.Core.Public.Utils.JsonSerializationCenter(),
-   new Upsilon.Apps.PassKey.Core.Public.Utils.PasswordFactory(),
-   "./database.pku",
-   "./autosave.pks",
-   "./log.pkl",
-   "username",
-   new string[] { "master_password_1", "master_password_2", "master_password_3" });
-```
-
-After creation, the method will directly open the database but it will not login directly to the current user.
-So to login, check the **Login to an user** use case.
-
-Note :
-The file extentions used here are purely arbitrary. The API user is free to use any kind of extentions.
-
-
-### Open an existing database
-
-To open an existing database, use the `IDatabase.Open` static method.
-
-This method needs the same `ICryptographyCenter` implementation, `ISerializationCenter` implementation and `IPasswordFactory` implementation as in the creation step.
-
-The next parameters are a set of files : the database file itself, the autosave file and the log file.
-The database file must, obviously, exist, the autosave file and log files are optional but must be the same as provided during the creating process.
-
-Finally, the method take the username.
-
-```csharp
-IDatabase database = IDatabase.Open(new Upsilon.Apps.PassKey.Core.Public.Utils.CryptographyCenter(),
-   new Upsilon.Apps.PassKey.Core.Public.Utils.JsonSerializationCenter(),
-   new Upsilon.Apps.PassKey.Core.Public.Utils.PasswordFactory(),
-   "./database.pku",
-   "./autosave.pks",
-   "./log.pkl",
-   "username");
-```
-
-### Login to an user
-
-After opening (or creating) a database, use the `IDatabase.Login` method to login the user.
-To do that, call the login method with every passkeys used during the database creation process.
-Only the last call of that method, with every correct and ordered passkeys, will return the `IUser` representing the current user successfuly loged in.
-Else that method will return `null`.
-
-```csharp
-IUser? user = database.Login("master_password_1");	// Will return null
-user = database.Login("master_password_2");		// Will also return null
-user = database.Login("master_password_3");		// Will return a IUser this time
-```
-
-Once the IUser retrieved, it allow a full access to all services and accounts, all log history and all user parameters.
-
-### Saving the changes
-
-Use the `IDatabase.Save` method to save the user's updates.
-Note that any update on the user, its services and/or accounts which is not saved will be keeped in the autosave file.
-
-```csharp
-user.LogoutTimeout = 5;	// Setting the logout timeout to 5 min will create an autosave file
-database.Save();	// Will save the new logout timeout in the database file and removed the autosave file
-```
-
-### Logout/Close a database
-
-To logout and close the database, use the `IDatabase.Close` method.
-All unsaved updates are stored inside the autosave file.
-
-```csharp
-database.Close();
-```
-
--------------------
-**Getting Started**
--------------------
-
-1.  Clone the repository: `git clone https://github.com/YassinLokhat/Upsilon.Apps.Passkey.Core.git`
-2.  Build the solution: `dotnet build`
-3.  Run the API: `dotnet run`
-
-----------------
-**Contributing**
-----------------
-
-Contributions are welcome! Please submit a pull request with your changes.
-
------------
-**License**
------------
-
-This project is licensed under the MIT License. See the [LICENSE](LICENSE) file for details.
+This wiki lives in the `Wiki/` folder of the source repository so it can be reviewed with the code. To publish it as the GitHub Wiki, copy the Markdown files to the `Upsilon.Apps.Passkey.wiki.git` remote (see [[Getting Started]]).
