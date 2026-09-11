@@ -2,6 +2,8 @@
 
 The Windows desktop app lives in `GUI/WPF`. It is MVVM with a small service locator (`AppServices`) instead of a DI container, so ViewModels stay unit-testable. The project currently has no NuGet packages either; keep it that way unless a Windows-only capability cannot be done with the BCL.
 
+**MVVM conventions:** ViewModels inherit `ObservableObject` (`SetProperty` / `OnPropertyChanged`) and expose `RelayCommand` for user actions. Prefer `{Binding}` / `ItemsSource="{Binding …}"` over code-behind assignments. Keep code-behind for focus, list selection, and secret lifecycle (`VisiblePasswordBox`, `SetDataContext`). Marshal worker-thread callbacks with `UiThread.Post` / `UiThread.Send`. Busy UI uses bindable `IsBusy` on shells (e.g. `MainViewModel`) plus `WindowHelper.SetIsBusy` wait-cursor for modal save/import flows. Field dirty/unchanged brushes live in `FieldStateBrushes` (synced from the active theme).
+
 Target framework: `net10.0-windows10.0.18362.0`. Light and dark WPF resource dictionaries, with Windows immersive title bars matching the active appearance.
 
 ## Localization
@@ -82,7 +84,7 @@ While logged in, **User settings** offers **Import** (`.json` or `.csv`) and **E
 
 ## Dialogs
 
-Confirmations and alerts use `ThemedMessageBoxView` (via `DialogService.Confirm`) — a themed in-app window that follows application light/dark resources, not `System.Windows.MessageBox.Show`.
+All window / message / file picks go through `IDialogService` (`AppServices.Dialogs`): `ShowDialog`, `ShowSingleton`, `PickOpenFile` / `PickSaveFile`, and `Confirm` / `Info` / `Warn` / `Error`. Thin static `Show*` helpers on views may remain as wrappers that call `Dialogs.ShowDialog`. Themed prompts use `ThemedMessageBoxView` — not `System.Windows.MessageBox.Show`. Shared issue lists (passkey quality / security settings) use `IssuesAlertView` with a parameterized footer.
 
 ## Vault files and logs
 
@@ -97,7 +99,7 @@ Under **App Settings** (`Ctrl+,`), section **Offline leak database**:
 
 * Enable / disable the local HIBP Bloom filter (`LocalLeakDatabaseEnabled` / `LeakFilterConfig.Enabled`). Disabling never deletes the file.
 * **Auto-update frequency** in days (`LocalLeakDatabaseAutoUpdateFrequency` / `LeakFilterConfig.AutoUpdateFrequency`, default **7**; **0** = off). When offline use is enabled, a `.pkbf` already exists with its `.ranges` sidecar, and the filter header `BuiltUtc` is older than that many days, the WPF host refreshes the filter at startup via `HibpBloomBuildMode.Update` (incremental). A first full build is **never** started automatically — it is too heavy (~tens of GiB / hours). If the sidecar is missing, auto-update is skipped and the existing `.pkbf` is kept; use **Rebuild** to restore incremental updates.
-* The filter path is **fixed in code** to `<exe>/pwned-sha1.pkbf` (not stored in `config.json`). Build or update via `HibpBloomBuilder` — a full build can take hours (~2.4 GiB); updates revalidate ranges concurrently (`If-None-Match`, default parallelism 64) using the `.pkbf.ranges` sidecar. Manual and automatic runs share one in-process slot (`OfflineLeakFilterUpdateService`).
+* The filter path is **fixed in code** to `<exe>/pwned-ntlm.pkbf` (not stored in `config.json`). Build or update via `HibpBloomBuilder` — a full build can take hours (~2.4 GiB); updates revalidate ranges concurrently (`If-None-Match`, default parallelism 64) using the `.pkbf.ranges` sidecar. Manual and automatic runs share one in-process slot (`OfflineLeakFilterUpdateService`).
 * Delete the `.pkbf` and its sidecar explicitly.
 
 Preferences that *are* persisted (`Enabled`, auto-update frequency, vault folder, login idle timeout, language, theme) live in application-level `config.json`, shared by all vault users — not stored in the `.pku`. Details: [[Security]].
